@@ -58,6 +58,7 @@ impl Module for WaybarGpuModule {
             Ok(stat) => stat,
             Err(err) => {
                 eprintln!("[ERR]: Error initialising GPU Sensors: {err}");
+                drop(gpu_handle);
                 return Self;
             }
         };
