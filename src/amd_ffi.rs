@@ -1,5 +1,8 @@
+use amdsmi::{
+    AmdsmiInitFlagsT, AmdsmiProcessorHandle, AmdsmiRasErrStateT, AmdsmiStatusT,
+    amdsmi_get_processor_handles, amdsmi_get_socket_handles, amdsmi_init, amdsmi_shut_down,
+};
 use std::ops::Deref;
-use amdsmi::{amdsmi_get_processor_handles, amdsmi_get_socket_handles, amdsmi_init, amdsmi_shut_down, AmdsmiInitFlagsT, AmdsmiProcessorHandle, AmdsmiRasErrStateT, AmdsmiStatusT};
 
 pub struct OwnedAmdSmiProcessorHandle(AmdsmiProcessorHandle);
 

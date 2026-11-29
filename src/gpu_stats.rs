@@ -1,7 +1,11 @@
-use amdsmi::{amdsmi_get_gpu_activity, AmdsmiProcessorHandle, AmdsmiBoardInfoT, amdsmi_get_gpu_board_info, amdsmi_get_gpu_memory_total, AmdsmiMemoryTypeT, amdsmi_get_gpu_memory_usage, amdsmi_get_temp_metric, AmdsmiResult, AmdsmiStatusT};
+use crate::{GiB, KiB, MiB, TiB};
 use amdsmi::AmdsmiTemperatureMetricT::AmdsmiTempCurrent;
 use amdsmi::AmdsmiTemperatureTypeT::AmdsmiTemperatureTypeHotspot;
-use crate::{KiB, MiB, GiB, TiB};
+use amdsmi::{
+    AmdsmiBoardInfoT, AmdsmiMemoryTypeT, AmdsmiProcessorHandle, AmdsmiResult, AmdsmiStatusT,
+    amdsmi_get_gpu_activity, amdsmi_get_gpu_board_info, amdsmi_get_gpu_memory_total,
+    amdsmi_get_gpu_memory_usage, amdsmi_get_temp_metric,
+};
 
 pub struct AmdGPUStats {
     pub gpu_usage: u32,
@@ -17,18 +21,20 @@ pub enum Stat {
     MemUsed,
     MemTotal,
     MemFree,
-    Temp
+    Temp,
 }
 
 impl AmdGPUStats {
     pub fn update_gpu_usage(&mut self, gpu_handle: AmdsmiProcessorHandle) -> AmdsmiResult<()> {
-        self.gpu_usage = amdsmi_get_gpu_activity(gpu_handle)?
-          .gfx_activity;
+        self.gpu_usage = amdsmi_get_gpu_activity(gpu_handle)?.gfx_activity;
 
         Ok(())
     }
 
-    pub fn get_gpu_info(&self, gpu_handle: AmdsmiProcessorHandle) -> AmdsmiResult<AmdsmiBoardInfoT> {
+    pub fn get_gpu_info(
+        &self,
+        gpu_handle: AmdsmiProcessorHandle,
+    ) -> AmdsmiResult<AmdsmiBoardInfoT> {
         amdsmi_get_gpu_board_info(gpu_handle)
     }
 
@@ -49,7 +55,7 @@ impl AmdGPUStats {
 
     pub fn update_gpu_temp_info(&mut self, gpu_handle: AmdsmiProcessorHandle) -> AmdsmiResult<()> {
         self.gpu_temp =
-          amdsmi_get_temp_metric(gpu_handle, AmdsmiTemperatureTypeHotspot, AmdsmiTempCurrent)?;
+            amdsmi_get_temp_metric(gpu_handle, AmdsmiTemperatureTypeHotspot, AmdsmiTempCurrent)?;
 
         Ok(())
     }
@@ -63,19 +69,19 @@ impl AmdGPUStats {
     // TODO: Reduce reallocations
     pub fn build_label_string(&self, format_string: &str) -> String {
         format_string
-          .replace("{gpu_usage_percent}", self.gpu_usage.to_string().as_ref())
-          .replace(
-              "{gpu_mem_total}",
-              format_iec(self.mem_total as f64).as_str(),
-          )
-          .replace("{gpu_mem_used}", format_iec(self.mem_used as f64).as_str())
-          .replace(
-              "{gpu_mem_used_percent}",
-              self.mem_used_percent.to_string().as_str(),
-          )
-          .replace("{gpu_mem_free}", format_iec(self.mem_free as f64).as_str())
-          .replace("{gpu_usage}", self.gpu_usage.to_string().as_str())
-          .replace("{gpu_temp}", self.gpu_temp.to_string().as_str())
+            .replace("{gpu_usage_percent}", self.gpu_usage.to_string().as_ref())
+            .replace(
+                "{gpu_mem_total}",
+                format_iec(self.mem_total as f64).as_str(),
+            )
+            .replace("{gpu_mem_used}", format_iec(self.mem_used as f64).as_str())
+            .replace(
+                "{gpu_mem_used_percent}",
+                self.mem_used_percent.to_string().as_str(),
+            )
+            .replace("{gpu_mem_free}", format_iec(self.mem_free as f64).as_str())
+            .replace("{gpu_usage}", self.gpu_usage.to_string().as_str())
+            .replace("{gpu_temp}", self.gpu_temp.to_string().as_str())
     }
 }
 

@@ -1,12 +1,11 @@
-use std::ops::Deref;
 use crate::amd_ffi::OwnedAmdSmiProcessorHandle;
 use crate::gpu_stats::AmdGPUStats;
 use amdsmi::AmdsmiResult;
+use std::ops::Deref;
 use std::time::Duration;
 use waybar_cffi::gtk::prelude::{ContainerExt, LabelExt};
 use waybar_cffi::{InitInfo, waybar_module};
 use waybar_cffi::{Module, gtk};
-use waybar_cffi::sys::libc::SELFMAG;
 
 mod amd_ffi;
 mod gpu_stats;
@@ -63,21 +62,23 @@ impl Module for WaybarGpuModule {
             }
         };
 
-        let mut amdgpu = AmdGpu { handle: gpu_handle, stats: gpu_stats };
-
+        let mut amdgpu = AmdGpu {
+            handle: gpu_handle,
+            stats: gpu_stats,
+        };
 
         let cont = info.get_root_widget();
         let label = gtk::Label::builder()
-          .name("gpu")
-          .label(
-              amdgpu.stats.build_label_string(
-                  &config
-                    .format
-                    .clone()
-                    .unwrap_or("{gpu_usage_percent}%".to_string()),
-              ),
-          )
-          .build();
+            .name("gpu")
+            .label(
+                amdgpu.stats.build_label_string(
+                    &config
+                        .format
+                        .clone()
+                        .unwrap_or("{gpu_usage_percent}%".to_string()),
+                ),
+            )
+            .build();
         cont.add(&label);
 
         let label_clone = label.clone();
